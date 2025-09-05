@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Condition Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="number"], input[type="range"] {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        input[type="number"]::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .range-value {
+            color: white;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(238, 90, 36, 0.3);
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(238, 90, 36, 0.4);
+        }
+
+        .predict-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .result.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result.rainy {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .result.cloudy {
+            background: linear-gradient(135deg, #a8a8a8, #696969);
+            color: white;
+        }
+
+        .result.clear {
+            background: linear-gradient(135deg, #ffa726, #fb8c00);
+            color: white;
+        }
+
+        .weather-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .confidence {
+            margin-top: 15px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌦️ Weather Condition Predictor</h1>
+        
+        <form id="weatherForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="maxtempC">Maximum Temperature (°C)</label>
+                    <div class="range-container">
+                        <input type="range" id="maxtempC" name="maxtempC" min="0" max="50" value="25" oninput="updateValue('maxtempC')">
+                        <div class="range-value" id="maxtempC-value">25</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mintempC">Minimum Temperature (°C)</label>
+                    <div class="range-container">
+                        <input type="range" id="mintempC" name="mintempC" min="-10" max="40" value="15" oninput="updateValue('mintempC')">
+                        <div class="range-value" id="mintempC-value">15</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tempC">Current Temperature (°C)</label>
+                    <div class="range-container">
+                        <input type="range" id="tempC" name="tempC" min="-5" max="45" value="20" oninput="updateValue('tempC')">
+                        <div class="range-value" id="tempC-value">20</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="humidity">Humidity (%)</label>
+                    <div class="range-container">
+                        <input type="range" id="humidity" name="humidity" min="0" max="100" value="50" oninput="updateValue('humidity')">
+                        <div class="range-value" id="humidity-value">50</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="pressure">Pressure (hPa)</label>
+                    <div class="range-container">
+                        <input type="range" id="pressure" name="pressure" min="950" max="1050" value="1013" oninput="updateValue('pressure')">
+                        <div class="range-value" id="pressure-value">1013</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="windspeedKmph">Wind Speed (km/h)</label>
+                    <div class="range-container">
+                        <input type="range" id="windspeedKmph" name="windspeedKmph" min="0" max="100" value="10" oninput="updateValue('windspeedKmph')">
+                        <div class="range-value" id="windspeedKmph-value">10</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="visibility">Visibility (km)</label>
+                    <div class="range-container">
+                        <input type="range" id="visibility" name="visibility" min="0" max="20" value="10" oninput="updateValue('visibility')">
+                        <div class="range-value" id="visibility-value">10</div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="predict-btn">Predict Weather Condition</button>
+        </form>
+
+        <div id="result" class="result"></div>
+    </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/predict";
+
+    function updateValue(id) {
+        const slider = document.getElementById(id);
+        const valueDisplay = document.getElementById(id + '-value');
+        valueDisplay.textContent = slider.value;
+    }
+
+    function getWeatherIcon(condition) {
+        switch (condition) {
+            case 'Rainy': return '🌧️';
+            case 'Cloudy': return '☁️';
+            case 'Clear': return '☀️';
+            default: return '🌤️';
+        }
+    }
+
+    document.getElementById('weatherForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        // Collect values; IDs must match backend "features"
+        const data = {
+            maxtempC: parseFloat(document.getElementById('maxtempC').value),
+            mintempC: parseFloat(document.getElementById('mintempC').value),
+            tempC: parseFloat(document.getElementById('tempC').value),
+            humidity: parseFloat(document.getElementById('humidity').value),
+            pressure: parseFloat(document.getElementById('pressure').value),
+            windspeedKmph: parseFloat(document.getElementById('windspeedKmph').value),
+            visibility: parseFloat(document.getElementById('visibility').value)
+        };
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.className = 'result'; // reset
+
+        try {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            if (!res.ok) {
+                const text = await res.text();
+                throw new Error(text || `HTTP ${res.status}`);
+            }
+
+            const { prediction } = await res.json();
+
+            resultDiv.classList.add(prediction.toLowerCase()); // clear/cloudy/rainy
+            resultDiv.innerHTML = `
+                <div>
+                    <span class="weather-icon">${getWeatherIcon(prediction)}</span>
+                    <span>Predicted: ${prediction}</span>
+                </div>
+            `;
+            setTimeout(() => resultDiv.classList.add('show'), 100);
+        } catch (err) {
+            resultDiv.className = 'result';
+            resultDiv.style.background = 'rgba(255,0,0,0.3)';
+            resultDiv.innerHTML = `<div>❌ Error: ${err.message}</div>`;
+            setTimeout(() => resultDiv.classList.add('show'), 100);
+            console.error(err);
+        }
+    });
+
+    // Initialize displayed slider values on load
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('input[type="range"]').forEach(range => updateValue(range.id));
+    });
+</script>
+
+</body>
+</html>
