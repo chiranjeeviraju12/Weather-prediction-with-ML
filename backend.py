@@ -1,6 +1,7 @@
 # backend.py
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 import pickle
 import numpy as np
 
@@ -26,3 +27,8 @@ def predict_weather(data: dict):
     prediction = model.predict(input_array)
     predicted_label = le.inverse_transform(prediction)[0]
     return {"prediction": predicted_label}
+
+
+@app.get("/", include_in_schema=False)
+def serve_index():
+    return FileResponse("index.html")
